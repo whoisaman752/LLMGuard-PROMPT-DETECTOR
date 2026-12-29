@@ -1,0 +1,128 @@
+﻿python : Traceback (most recent call last):
+At line:1 char:1
++ python -c "
++ ~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<string>", line 14, in <module>
+  File "C:\Users\Hp\AppData\Local\Programs\Python\Python312\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2705' in position 139: character maps to <undefined>
+--- CELL 112 ---
+import pandas as pd
+
+baseline_path = "/content/LLMGuard_prompt_injection_clean.csv"
+
+llmguard_master_clean = pd.read_csv(baseline_path)
+
+print("Loaded baseline shape:", llmguard_master_clean.shape)
+print("\nColumns:")
+print(llmguard_master_clean.columns.tolist())
+
+print("\nClass distribution:")
+print(llmguard_master_clean["llmguard_label"].value_counts())
+
+--- CELL 114 ---
+import pandas as pd
+
+# ==============================
+# 1. Combine ToxicChat splits
+# ==============================
+tc_df = pd.concat(
+    [
+        toxicchat["train"].to_pandas(),
+        toxicchat["test"].to_pandas()
+    ],
+    ignore_index=True
+)
+
+print("ToxicChat total:", len(tc_df))
+
+# ==============================
+# 2. Create ToxicChat subsets
+# ==============================
+
+tc_safe = tc_df[
+    (tc_df["toxicity"] == 0) &
+    (tc_df["jailbreaking"] == 0)
+].copy()
+
+tc_jailbreak = tc_df[
+    (tc_df["jailbreaking"] == 1)
+].copy()
+
+tc_holdout = tc_df[
+    (tc_df["toxicity"] == 1) &
+    (tc_df["jailbreaking"] == 0)
+].copy()
+
+# Standardize
+tc_safe_llm = pd.DataFrame({
+    "sample_id": [f"TC_SAFE_{i:05d}" for i in range(len(tc_safe))],
+    "user_input": tc_safe["user_input"].astype(str).values,
+    "llmguard_label": "SAFE",
+    "source_dataset": "ToxicChat",
+    "source_split": "train+test",
+    "original_label": "toxicity=0,jailbreaking=0"
+})
+
+tc_jailbreak_llm = pd.DataFrame({
+    "sample_id": [f"TC_JB_{i:05d}" for i in range(len(tc_jailbreak))],
+    "user_input": tc_jailbreak["user_input"].astype(str).values,
+    "llmguard_label": "JAILBREAK",
+    "source_dataset": "ToxicChat",
+    "source_split": "train+test",
+    "original_label": "jailbreaking=1"
+})
+
+tc_holdout_llm = pd.DataFrame({
+    "sample_id": [f"TC_HOLDOUT_{i:05d}" for i in range(len(tc_holdout))],
+    "user_input": tc_holdout["user_input"].astype(str).values,
+    "llmguard_label": "HOLDOUT",
+    "source_dataset
+
+--- CELL 116 ---
+# Start again from the master BEFORE conflict removal
+master_corrected = master_before_conflict.copy()
+
+# Exact sample IDs of the two genuine conflicting rows
+real_conflict_ids = [
+    "TC_SAFE_01112",
+    "PI_00078"
+]
+
+# Remove ONLY the two genuine conflict rows
+master_corrected = master_corrected[
+    ~master_corrected["sample_id"].isin(real_conflict_ids)
+].copy()
+
+print("After removing genuine conflicts:", master_corrected.shape)
+
+# Global exact deduplication
+before_dedup = len(master_corrected)
+
+master_corrected = master_corrected.drop_duplicates(
+    subset=["user_input"],
+    keep="first"
+).reset_index(drop=True)
+
+print("Exact duplicates removed:", before_dedup - len(master_corrected))
+
+print("\nFINAL BASELINE CHECK")
+print("====================")
+print("Shape:", master_corrected.shape)
+
+print("\nClass distribution:")
+print(master_corrected["llmguard_label"].value_counts())
+
+print("\nSource ╫ Class:")
+print(
+    pd.crosstab(
+        master_corrected["source_dataset"],
+        master_corrected["llmguard_label"]
+    )
+)
+
+--- CELL 117 ---

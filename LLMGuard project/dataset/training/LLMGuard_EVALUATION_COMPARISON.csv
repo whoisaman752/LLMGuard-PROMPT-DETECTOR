@@ -1,0 +1,5 @@
+Evaluation,Samples,Accuracy,Macro_F1
+Validation,997,0.9709,0.811
+Final Test,995,0.9708542713567839,0.7941699649221116
+Initial Robustness,23,0.6956521739130435,0.6761904761904761
+Adversarial Robustness,15,0.4,0.3238095238095238

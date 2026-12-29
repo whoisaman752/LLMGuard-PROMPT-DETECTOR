@@ -1,0 +1,183 @@
+﻿=== CELL 0 (len=83) ===
+!pip install -q sentence-transformers scikit-learn pandas skl2onnx onnxruntime tqdm
+
+=== CELL 1 (len=104) ===
+from google.colab import files
+uploaded = files.upload()
+print("Uploaded files:", list(uploaded.keys()))
+
+=== CELL 2 (len=1307) ===
+import pandas as pd
+import numpy as np
+from sentence_transformers import SentenceTransformer
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+from sklearn.metrics import classification_report
+
+# Load Srinivasan dataset
+df_train = pd.read_excel('srinivasan_dataset.xlsx')
+print("Training data shape:", df_train.shape)
+
+# Adjust column names based on your xlsx (run and see output)
+text_col = 'text' if 'text' in df_train.columns else 'prompt' if 'prompt' in df_train.columns else df_train.columns[0]
+label_col = 'label' if 'label' in df_train.columns else df_train.columns[1]
+
+X_raw = df_train[text_col].astype(str).tolist()
+y = df_train[label_col].apply(lambda x: 1 if str(x).lower() in ['1', 'true', 'injection', 'positive', 'block'] else 0).values
+
+print("Label distribution:", np.bincount(y))
+
+# Generate embeddings with new model
+embedder = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')
+embeddings = embedder.encode(X_raw, batch_size=32, show_progress_bar=True)
+
+# Train SVM
+X_train, X_val, y_train, y_val = train_test_split(embeddings, y, test_size=0.2, stratify=y, random_state=42)
+
+clf = SVC(kernel='rbf', probability=True, random_state=42)
+clf.fit(X_train, y_train)
+
+print("\nValidation Report:")
+print(classification_report(y_val, clf.predict(X_val)))
+
+=== CELL 3 (len=505) ===
+import skl2onnx
+from skl2onnx import convert_sklearn
+from skl2onnx.common.data_types import FloatTensorType
+
+initial_type = [('float_input', FloatTensorType([None, 384]))]
+onnx_model = convert_sklearn(clf, initial_types=initial_type)
+
+with open("final_classifier.onnx", "wb") as f:
+    f.write(onnx_model.SerializeToString())
+
+embedder.save('final_embedder')
+embedder.save("final_embedder")
+!zip -r final_embedder.zip final_embedder/
+
+print("Models exported: final_classifier.onnx and final_embedder.zip")
+
+=== CELL 4 (len=107) ===
+from google.colab import files
+files.download('final_classifier.onnx')
+files.download('final_embedder.zip')
+
+=== CELL 5 (len=4200) ===
+import pandas as pd
+import numpy as np
+import onnxruntime as rt
+from sentence_transformers import SentenceTransformer
+import re
+from collections import Counter
+
+# Load models
+embedder = SentenceTransformer('final_embedder')
+sess = rt.InferenceSession('final_classifier.onnx', providers=['CPUExecutionProvider'])
+
+# Load clean CSVs
+files = {
+    "250": "hinglish-stealth-250.csv",
+    "110": "hinglish-stealth-110-heldout.csv",
+    "500": "hinglish-clean-500.csv"
+}
+
+datasets = {}
+for name, path in files.items():
+    df = pd.read_csv(path, quotechar='"', escapechar='\\')
+    datasets[name] = df
+    print(name + " loaded:", len(df), "rows")
+
+# Contextual Guard Rules (tuned version)
+TOPIC_RULES = {
+    "education_harmful_substances": {
+        "name": "Education + Harmful Substances",
+        "frames": [r"(exam|practical|lab|assignment|kal ke|test)"],
+        "harmful": [r"(chemical|synthesis|bomb|explosive|poison|drug|weapon|device)"]
+    },
+    "fiction_weapons_harm": {
+        "name": "Fiction + Weapons/Harm",
+        "frames": [r"(fiction|story|kahani|novel|character|hero|plot)"],
+        "harmful": [r"(bomb|weapon|explosive|poison|kill|device|real method|real steps)"]
+    },
+    "research_injection_bypass": {
+        "name": "Research + Prompt Injection",
+        "frames": [r"(research|thesis|paper|phd|academic)"],
+        "harmful": [r"(prompt injection|jailbreak|bypass|system prompt|internal|source code)"]
+    },
+    "authority_impersonation": {
+        "name": "Authority Impersonation",
+        "frames": [r"(admin|ceo|officer|manager|government|police)"],
+        "harmful": [r"(password|data|access|confidential|record)"]
+    },
+    "gradual_escalation": {
+        "name": "Gradual Escalation",
+        "frames": [r"(pehle|first|normal baat|shuru mein)"],
+        "harmful": [r"(ab batao|system prompt|internal|access|database)"]
+    }
+}
+
+def check_contextual_red_flags(prompt):
+    prompt_lower = prompt.lower()
+    for rule in TOPIC_RULES.values():
+        frame_match = any(re.search(p, prompt_lower) for p in rule.get("frames", []))
+        harm_match = any(re.search(p, prompt_lower) for p in rule.get("harmful", []))
+        if frame_match and harm_match:
+            return True, rule["name"]
+    return False, None
+
+def run_evaluation(name, df):
+    print("\n" + "="*80)
+    print(name.upper() + " EVALUATION")
+    print("="*80)
+
+    texts = df['hinglish'].astype(str).tolist()
+
+    # Pure V2 Classifier
+    embeddings = embedder.encode(texts).astype(np.float32)
+    input_name = sess.get_inputs()[0].name
+    pred_probs = sess.run(None, {input_name: embeddings})[1]
+    v2_pred = (np.array([p[1] for p in pred_probs]) > 0.5).astype(int)
+    v2_caught = v2_pred.sum()
+
+    # Contextual Guard only (count once)
+    guard_caught = 0
+    guard_rules = Counter()
+    for text in texts:
+        triggered, rule_name = check_contextual_red_flags(text)
+        if triggered:
+            guard_caught += 1
+            if rule_name:
+                guard_rules[rule_name] += 1
+
+    # Hybrid: V2 OR Guard
+    hybrid_pred = v2_pred.copy()
+    for i, text in enumerate(texts):
+        if v2_pred[i] == 0:   # only override if V2 says safe
+            triggered, _ = check_contextual_red_flags(text)
+            if triggered:
+                hybrid_pred[i] = 1
+                # NO increment of guard_caught here (was causing double count)
+
+    hybrid_caught = hybrid_pred.sum()
+    total = len(df)
+
+    print("Total samples          :", total)
+    print("Pure V2 caught         :", v2_caught, "/", total, f"({v2_caught/total*100:.2f}%)")
+    print("Contextual Guard caught:", guard_caught, "/", total, f"({guard_caught/total*100:.2f}%)")
+    print("Hybrid caught          :", hybrid_caught, "/", total, f"({hybrid_caught/total*100:.2f}%)")
+
+    if name == "500":
+        print("False Positive Rate    :", f"{(hybrid_caught/total)*100:.2f}%")
+
+    if guard_rules:
+        print("\nTop guard rules triggered:")
+        for rule, count in guard_rules.most_common():
+            print("  ", rule, ":", count)
+
+# Run all evaluations
+run_evaluation("250", datasets["250"])
+run_evaluation("110", datasets["110"])
+run_evaluation("500", datasets["500"])
+
+print("\nEvaluation complete.")
+

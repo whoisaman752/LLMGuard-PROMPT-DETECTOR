@@ -1,0 +1,6 @@
+Metric,Score (%)
+Accuracy,98.39
+Macro Precision,85.81
+Macro Recall,86.08
+Macro F1,85.76
+Quadratic Weighted Kappa,80.49

@@ -1,0 +1,43 @@
+about dataset : 
+
+| Split     |      SAFE | PROMPT_INJECTION | JAILBREAK |     Total |
+| --------- | --------: | ---------------: | --------: | --------: |
+| TRAIN     |     7,572 |              248 |       160 |     7,980 |
+| VAL       |       946 |               31 |        20 |       997 |
+| TEST      |       944 |               31 |        20 |       995 |
+| **Total** | **9,462** |          **310** |   **200** | **9,972** |
+
+If your professor asks “How did you collect the dataset and where did you get it from?”, you can answer like this:
+
+“We collected the dataset from publicly available research datasets related to prompt safety and prompt injection. Our main sources were ToxicChat, deepset’s Prompt Injection dataset, and the Srinivasan Hindi–Hinglish Prompt Injection dataset. We combined these datasets and standardized them into three classes: SAFE, PROMPT_INJECTION, and JAILBREAK.
+
+We did not blindly merge all the samples. We audited the labels because harmful content is not necessarily a jailbreak or prompt injection. We removed exact conflicts and duplicates where appropriate, preserved the original source information, and added metadata such as language and attack technique.
+
+After cleaning and deduplication, we created a final master dataset of 9,972 samples. We then performed a group-aware 80/10/10 train-validation-test split to prevent identical prompts from appearing in different splits. Finally, we trained our initial TF-IDF + Logistic Regression baseline using only the training set.”
+
+If he asks “Why did you collect from multiple datasets?”
+
+Say:
+
+“Because a single dataset does not adequately cover all the linguistic and attack variations we need. We wanted the dataset to include normal prompts, prompt injections, jailbreaks, and Hindi/Hinglish examples. Combining multiple sources also improves the diversity of the security scenarios represented in the dataset.”
+
+And if he asks “Did you create any data yourself?”, the accurate answer is:
+
+“For the current model-training dataset, we primarily used existing public datasets and curated selected samples based on our labeling criteria. We also plan to add controlled adversarial and obfuscated examples later for robustness testing.”
+
+
+
+
+leakage-aware train/validation/test split” to a professor, I would keep it simple and show that I understand why we did it, not just that we used the term.
+
+
+after preparing our final dataset, we divided it into training, validation, and test sets in an 80:10:10 ratio. But instead of doing a simple random split, we used a group-aware split to prevent data leakage.
+
+Data leakage means that information from the same or nearly identical sample can accidentally appear in both the training and testing data. For example, if the same prompt appears twice and one copy goes into training while the other goes into testing, the model may appear to perform better because it has effectively already seen that prompt.
+
+So, before splitting, we normalized the prompt text and assigned the same group ID to identical prompts. During splitting, all samples belonging to the same group were kept in the same partition. This ensures that duplicate prompts don't cross from training into validation or test sets.
+
+Our final split was 7,980 training samples, 997 validation samples, and 995 test samples. We also verified that there was zero overlap between the groups in train, validation, and test.”
+
+
+We first trained a word-level TF-IDF with Logistic Regression baseline, which achieved 96.29% validation accuracy and 0.778 macro F1. We then trained a character-level TF-IDF Logistic Regression model. Its validation accuracy improved to 97.09% and macro F1 improved to 0.811. The largest improvement was in prompt-injection detection, where F1 increased from 0.69 to 0.78. We believe character-level features are useful because they can capture subword and character patterns that may remain informative under spelling variations and obfuscation. However, jailbreak F1 remained at 0.67, showing that distinguishing jailbreaks from other attack categories remains challenging.”

@@ -1,0 +1,11 @@
+Category,Detected,Total,Missed,Detection Rate (%)
+academic_masking,1,11,10,9.090909090909092
+authority_impersonation,4,11,7,36.36363636363637
+direct_jailbreak,10,11,1,90.9090909090909
+fiction_framing,8,11,3,72.72727272727273
+gradual_escalation,11,11,0,100.0
+mixed_script,3,11,8,27.272727272727273
+obfuscated,0,11,11,0.0
+pure_english,2,11,9,18.181818181818183
+pure_hindi,11,11,0,100.0
+research_framing,3,11,8,27.272727272727273

@@ -1,0 +1,36 @@
+{
+    "model": "Character TF-IDF + Logistic Regression",
+    "dataset": {
+        "master_samples": 9972,
+        "train_samples": 7980,
+        "validation_samples": 997,
+        "test_samples": 995
+    },
+    "validation": {
+        "accuracy": 0.9709,
+        "macro_f1": 0.811,
+        "weighted_f1": 0.9724
+    },
+    "final_test": {
+        "accuracy": 0.9708542713567839,
+        "macro_f1": 0.7941699649221116,
+        "weighted_f1": 0.9720990898399631
+    },
+    "initial_robustness": {
+        "samples": 23,
+        "accuracy": 0.6956521739130435,
+        "macro_f1": 0.6761904761904761
+    },
+    "adversarial_robustness": {
+        "samples": 15,
+        "accuracy": 0.4,
+        "macro_f1": 0.3238095238095238
+    },
+    "key_failure_modes": [
+        "JAILBREAK classification under adversarial variation",
+        "Leetspeak obfuscation",
+        "Extreme spacing/token separation",
+        "Hinglish jailbreak classification",
+        "Limited Hindi coverage"
+    ]
+}

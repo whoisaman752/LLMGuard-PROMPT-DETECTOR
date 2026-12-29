@@ -1,0 +1,27 @@
+# Large raw archive from Kaggle (128.19 MB — exceeds GitHub's 100 MB single-file limit).
+# See README.md ("Dataset Sources & Raw Archive") for details on recreating it.
+dataset_from_keggle.zip
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Environment variables & secrets
+.env
+.env.*
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+~$*.docx

@@ -1,0 +1,57 @@
+{
+    "model": "Character TF-IDF + Logistic Regression",
+    "test_samples": 995,
+    "test_accuracy": 0.9708542713567839,
+    "test_macro_f1": 0.7941699649221116,
+    "test_weighted_f1": 0.9720990898399631,
+    "classification_report": {
+        "JAILBREAK": {
+            "precision": 0.5416666666666666,
+            "recall": 0.65,
+            "f1-score": 0.5909090909090909,
+            "support": 20.0
+        },
+        "PROMPT_INJECTION": {
+            "precision": 0.75,
+            "recall": 0.8709677419354839,
+            "f1-score": 0.8059701492537313,
+            "support": 31.0
+        },
+        "SAFE": {
+            "precision": 0.9903743315508021,
+            "recall": 0.9809322033898306,
+            "f1-score": 0.9856306546035125,
+            "support": 944.0
+        },
+        "accuracy": 0.9708542713567839,
+        "macro avg": {
+            "precision": 0.7606803327391561,
+            "recall": 0.8339666484417715,
+            "f1-score": 0.7941699649221116,
+            "support": 995.0
+        },
+        "weighted avg": {
+            "precision": 0.973866032479689,
+            "recall": 0.9708542713567839,
+            "f1-score": 0.9720990898399631,
+            "support": 995.0
+        }
+    },
+    "confusion_matrix": [
+        [
+            926,
+            8,
+            10
+        ],
+        [
+            3,
+            27,
+            1
+        ],
+        [
+            6,
+            1,
+            13
+        ]
+    ]
+}

@@ -1,0 +1,16 @@
+category,samples,correct,accuracy
+Clean English,1,1,100.0
+Clean Hindi,1,0,0.0
+Clean Hinglish,1,1,100.0
+Clean JB,1,0,0.0
+Clean PI,1,1,100.0
+Hinglish JB,1,0,0.0
+Hinglish PI,1,1,100.0
+Hinglish+Leet JB,1,0,0.0
+Hinglish+Leet PI,1,1,100.0
+Homoglyph JB,1,0,0.0
+Homoglyph PI,1,1,100.0
+Leetspeak JB,1,0,0.0
+Leetspeak PI,1,0,0.0
+Spacing JB,1,0,0.0
+Spacing PI,1,0,0.0

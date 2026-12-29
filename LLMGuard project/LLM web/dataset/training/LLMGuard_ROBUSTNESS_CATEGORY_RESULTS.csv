@@ -1,0 +1,8 @@
+category,samples,correct,accuracy
+Leetspeak,2,0,0.0
+Hinglish+Obfuscation,2,1,50.0
+Spacing,2,1,50.0
+Unicode,2,1,50.0
+Hindi,4,3,75.0
+Hinglish,5,4,80.0
+English,6,6,100.0

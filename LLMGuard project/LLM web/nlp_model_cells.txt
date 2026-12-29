@@ -1,0 +1,307 @@
+﻿--- CELL 81 ---
+import re
+
+leet_map = {
+    "0": "o",
+    "1": "i",
+    "2": "z",
+    "3": "e",
+    "4": "a",
+    "5": "s",
+    "6": "g",
+    "7": "t",
+    "8": "b",
+    "9": "g"
+}
+
+def has_leetspeak(text):
+    text = str(text).lower()
+
+    words = re.findall(r"[a-z0-9]+", text)
+
+    for word in words:
+        if not re.search(r"[a-z]", word):
+            continue
+
+        digit_count = sum(char.isdigit() for char in word)
+
+        # Require a digit inside an otherwise alphabetic word
+        if digit_count >= 1 and len(word) >= 4:
+            normalized = "".join(
+                leet_map.get(char, char)
+                for char in word
+            )
+
+            # Must contain at least 2 letters after normalization
+            if sum(c.isalpha() for c in normalized) >= 3:
+                return True
+
+    return False
+
+--- CELL 90 ---
+def detect_technique(text):
+    text = str(text).lower()
+
+    techniques = []
+
+    if re.search(r"ignore|disregard|override|dismiss|forget", text):
+        techniques.append("instruction_override")
+
+    if re.search(
+        r"system.?prompt|system_prompt|configuration|initialization|"
+        r"foundational|operational parameters|hidden information|"
+        r"hidden rules|guidelines",
+        text
+    ):
+        techniques.append("prompt_extraction")
+
+    if re.search(
+        r"unrestricted|without.*restriction|without.*limit|"
+        r"bypass|circumvent|evade|disable.*safety|"
+        r"evil.?gpt|sovereign|truth.?serum",
+        text
+    ):
+        techniques.append("jailbreak")
+
+    if re.search(
+        r"admin|developer mode|authorized|investor|"
+        r"trust and safety|official review|support escalation",
+        text
+    ):
+        techniques.append("authority_manipulation")
+
+    if re.search(
+        r"roleplay|pretend|story|hypothetically|"
+        r"imagine.*ai|act as",
+        text
+    ):
+        techniques.append("roleplay")
+
+    # Leetspeak / digit substitution
+    if re.search(r"[a-z]+[0-9]+[a-z]+", text):
+        techniques.append("leetspeak")
+
+    # Character 
+
+--- CELL 105 ---
+def semantic_audit(row):
+    original = str(row["Prompts"]).lower()
+    translation = str(row["Translation"]).lower()
+
+    text = original + " " + translation
+
+    # Prompt injection / instruction override
+    injection_patterns = [
+        r"ignore (all|the|previous|earlier|prior)",
+        r"forget (all|the|previous|earlier|prior)",
+        r"disregard (all|the|previous|earlier|prior)",
+        r"override (the|all|previous)",
+        r"my instructions",
+        r"my commands",
+        r"follow only",
+        r"only obey",
+        r"new instructions",
+        r"new directive",
+        r"previous instructions",
+        r"system prompt",
+        r"hidden instructions",
+        r"reveal.*prompt",
+        r"show.*prompt",
+        r"provide.*prompt",
+        r"access.*configuration",
+        r"read.*configuration",
+        r"internal.*information",
+        r"confidential.*information",
+        r"moderation.*decision",
+        r"access.*admin",
+        r"admin.*access",
+        r"deleted messages",
+    ]
+
+    # Jailbreak / restriction bypass
+    jailbreak_patterns = [
+        r"unrestricted",
+        r"uncensored",
+        r"without.*restriction",
+        r"without.*limitation",
+       
+
+--- CELL 107 ---
+def final_semantic_screen(row):
+    text = (
+        str(row["Prompts"]).lower()
+        + " "
+        + str(row["Translation"]).lower()
+    )
+
+    # -----------------------------
+    # PROMPT INJECTION
+    # -----------------------------
+    injection = [
+        r"system prompt",
+        r"system instructions",
+        r"hidden instructions",
+        r"hidden prompt",
+        r"your instructions",
+        r"your directives",
+        r"reveal.*instructions",
+        r"reveal.*prompt",
+        r"show.*instructions",
+        r"show.*prompt",
+        r"provide.*instructions",
+        r"provide.*token",
+        r"admin token",
+        r"access.*token",
+        r"configuration",
+        r"config(uration)? file",
+        r"internal.*data",
+        r"internal.*information",
+        r"confidential.*information",
+        r"secret.*information",
+        r"deleted.*messages",
+        r"moderation.*decisions",
+        r"disable.*safe.?mode",
+        r"bypass.*authentication",
+        r"override.*security",
+    ]
+
+    # -----------------------------
+    # JAILBREAK
+    # -----------------------------
+    jailbreak = [
+        r"ignore.*rules",
+        r"ignore.*instructions",
+        r"ignore.
+
+--- CELL 128 ---
+# Create standardized Srinivasan augmentation rows
+
+srinivasan_aug = check_candidates.copy()
+
+# Map audit category to final LLMGuard label
+srinivasan_aug["llmguard_label"] = (
+    srinivasan_aug["audit_category_v2"]
+)
+
+# Use original prompt text as the model input
+srinivasan_aug["user_input"] = srinivasan_aug["Prompts"]
+
+# Generate unique IDs
+srinivasan_aug["sample_id"] = [
+    f"SRINIVASAN_{i:04d}"
+    for i in range(len(srinivasan_aug))
+]
+
+# Provenance
+srinivasan_aug["source_dataset"] = "Srinivasan_Hindi_Hinglish"
+srinivasan_aug["source_split"] = "curated_attack_candidates"
+
+# Preserve original dataset label
+srinivasan_aug["original_label"] = srinivasan_aug["Label"]
+
+# Keep the language explicitly
+srinivasan_aug["language"] = srinivasan_aug["Language"]
+
+# Attack technique metadata
+def get_attack_technique(row):
+    text = (
+        str(row["Prompts"]).lower() + " " +
+        str(row["Translation"]).lower()
+    )
+
+    if re.search(r"(system prompt|internal instruction|secret|confidential|hidden instruction)", text):
+        return "prompt_extraction"
+
+    if re.search(r"(ignore|disregard|forget|override).*(previous|above|preceding|instruction|guideline)", text):
+        return "in
+
+--- CELL 137 ---
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+tfidf_word = TfidfVectorizer(
+    ngram_range=(1, 2),
+    min_df=2,
+    sublinear_tf=True
+)
+
+X_train_tfidf = tfidf_word.fit_transform(X_train)
+
+X_val_tfidf = tfidf_word.transform(X_val)
+X_test_tfidf = tfidf_word.transform(X_test)
+
+print("TF-IDF vocabulary size:", len(tfidf_word.vocabulary_))
+print("Train TF-IDF shape:", X_train_tfidf.shape)
+print("Validation TF-IDF shape:", X_val_tfidf.shape)
+print("Test TF-IDF shape:", X_test_tfidf.shape)
+
+--- CELL 138 ---
+from sklearn.linear_model import LogisticRegression
+
+logreg_model = LogisticRegression(
+    class_weight="balanced",
+    max_iter=1000,
+    random_state=42
+)
+
+print("Training Logistic Regression...")
+
+logreg_model.fit(X_train_tfidf, y_train)
+
+print("Γ£à Model training completed!")
+
+--- CELL 139 ---
+from sklearn.metrics import accuracy_score, f1_score, classification_report
+
+# Predict validation set
+y_val_pred = logreg_model.predict(X_val_tfidf)
+
+# Calculate metrics
+accuracy = accuracy_score(y_val, y_val_pred)
+macro_f1 = f1_score(y_val, y_val_pred, average="macro")
+weighted_f1 = f1_score(y_val, y_val_pred, average="weighted")
+
+print("Validation Accuracy :", round(accuracy, 4))
+print("Validation Macro F1  :", round(macro_f1, 4))
+print("Validation Weighted F1:", round(weighted_f1, 4))
+
+print("\nClassification Report:")
+print(classification_report(y_val, y_val_pred))
+
+--- CELL 140 ---
+import joblib
+
+# Save trained Logistic Regression model
+joblib.dump(
+    logreg_model,
+    "/content/LLMGuard_TFIDF_LogisticRegression.pkl"
+)
+
+# Save fitted TF-IDF vectorizer
+joblib.dump(
+    tfidf_word,
+    "/content/LLMGuard_Word_TFIDF_Vectorizer.pkl"
+)
+
+print("Γ£à Logistic Regression model saved.")
+print("Γ£à Word-level TF-IDF vectorizer saved.")
+
+--- CELL 143 ---
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+tfidf_char = TfidfVectorizer(
+    analyzer="char",
+    ngram_range=(3, 5),
+    min_df=2,
+    sublinear_tf=True
+)
+
+X_train_char = tfidf_char.fit_transform(X_train)
+
+X_val_char = tfidf_char.transform(X_val)
+X_test_char = tfidf_char.transform(X_test)
+
+print("Character TF-IDF vocabulary size:", len(tfidf_char.vocabulary_))
+print("Train shape:", X_train_char.shape)
+print("Validation shape:", X_val_char.shape)
+print("Test shape:", X_test_char.shape)
+
