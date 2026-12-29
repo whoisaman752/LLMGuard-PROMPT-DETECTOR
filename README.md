@@ -232,8 +232,8 @@ Sample prompts for testing all three classes (including Hinglish) are included i
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/whoisaman752/LLMGuard.git
-cd LLMGuard
+git clone https://github.com/whoisaman752/LLMGuard-PROMPT-DETECTOR.git
+cd LLMGuard-PROMPT-DETECTOR
 ```
 
 ### 2. Create a virtual environment & install dependencies
