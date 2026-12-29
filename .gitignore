@@ -2,6 +2,9 @@
 # See README.md ("Dataset Sources & Raw Archive") for details on recreating it.
 dataset_from_keggle.zip
 
+# Excluded local presentation script
+LLMGuard project/# LLMGuard — Complete External Proj.txt
+
 # Python cache & bytecode
 __pycache__/
 *.py[cod]

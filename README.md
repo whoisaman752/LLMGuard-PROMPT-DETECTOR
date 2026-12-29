@@ -282,7 +282,6 @@ python "LLMGuard project/LLM web/gen_dash.py"
 ├── about dataset.txt                          # Dataset provenance & leakage-aware split notes
 ├── LLMGuard_A_to_Z guide for demo.docx        # A-to-Z implementation record & examiner guide
 └── LLMGuard project/
-    ├── # LLMGuard — Complete External Proj.txt # Full 10–15 min presentation & viva Q&A script
     ├── testing prompts.txt                    # Sample SAFE / PROMPT_INJECTION / JAILBREAK prompts
     ├── block diagram project implementation/
     │   ├── LLMGuard_ Prompt Security poster.png
@@ -313,7 +312,6 @@ python "LLMGuard project/LLM web/gen_dash.py"
 - **System Block Diagram (PDF):** [`LLMGuard_Block_Diagram.pdf`](LLMGuard%20project/block%20diagram%20project%20implementation/LLMGuard_Block_Diagram.pdf)
 - **Project Poster (PNG):** [`LLMGuard_ Prompt Security poster.png`](LLMGuard%20project/block%20diagram%20project%20implementation/LLMGuard_%20Prompt%20Security%20poster.png)
 - **A–Z Implementation Guide (DOCX):** [`LLMGuard_A_to_Z guide for demo.docx`](LLMGuard_A_to_Z%20guide%20for%20demo.docx)
-- **Presentation Script & Viva Q&A:** [`# LLMGuard — Complete External Proj.txt`](LLMGuard%20project/%23%20LLMGuard%20%E2%80%94%20Complete%20External%20Proj.txt)
 - **Baseline Visualizations Archive:** [`LLMGuard_Baseline_Visualizations.zip`](LLMGuard%20project/block%20diagram%20project%20implementation/LLMGuard_Baseline_Visualizations.zip)
 
 ---
