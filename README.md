@@ -2,7 +2,7 @@
 
 **A lightweight, multilingual pre-execution security guardrail that classifies LLM user prompts into `SAFE`, `PROMPT_INJECTION`, or `JAILBREAK` and returns an actionable `ALLOW` / `BLOCK` decision before the prompt reaches a target language model.**
 
-> **Authors:** Abhishek Aman (`23108B0053`) & Zaid Shaikh (`23108B0025`)
+> **Authors:** Abhishek Aman
 
 ![LLMGuard Project Poster](LLMGuard%20project/block%20diagram%20project%20implementation/LLMGuard_%20Prompt%20Security%20poster.png)
 
